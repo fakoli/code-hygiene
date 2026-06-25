@@ -42,7 +42,7 @@ def test_writer_appends_observation_metric_and_pending_records(tmp_path: Path) -
         "diff_hash": "diff",
     }
 
-    writer.write_observation({**base, "source_snippet": "print('private')"})
+    writer.write_observation({**base, "source_snippet": "print('private')", "span": "print('private')"})
     writer.write_observation({**base, "line": 11})
     writer.write_metric({**base, "message": "hook completed", "elapsed_ms": 7})
     writer.write_pending({**base, "message": "queued", "reason": "scanner_unavailable"})
@@ -61,6 +61,7 @@ def test_writer_appends_observation_metric_and_pending_records(tmp_path: Path) -
     assert observations[0]["diff_hash"] == "diff"
     assert "correlation_hash" in observations[0]
     assert "source_snippet" not in observations[0]
+    assert observations[0]["span"] is None
     assert (tmp_path / "metrics.jsonl").exists()
     assert (tmp_path / "pending.jsonl").exists()
     assert not (tmp_path / "index.json").exists()

@@ -238,11 +238,11 @@ def _paths_from_patch(patch: str) -> list[str]:
 
 def _normalize_source_path(path: str, repo_root: Path) -> str | None:
     candidate = Path(path)
-    if candidate.is_absolute():
-        try:
-            candidate = candidate.resolve().relative_to(repo_root.resolve())
-        except ValueError:
-            return None
+    try:
+        root = repo_root.resolve()
+        candidate = (candidate if candidate.is_absolute() else root / candidate).resolve().relative_to(root)
+    except ValueError:
+        return None
     if any(part in {".git", "node_modules", ".venv", "__pycache__"} for part in candidate.parts):
         return None
     if candidate.suffix.lower() not in SOURCE_EXTENSIONS:

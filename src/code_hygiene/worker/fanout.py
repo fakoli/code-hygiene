@@ -71,14 +71,13 @@ def _run_one(
     runner: Runner,
     isolation_provider: IsolationProvider | None,
 ) -> tuple[ShardResult, int]:
-    try:
-        prepared = attach_host_isolation(packet, isolation_provider)
-    except WriteIsolationError as exc:
-        return blocked_result(packet, str(exc)), 0
-
     attempts = 0
     while True:
         attempts += 1
+        try:
+            prepared = attach_host_isolation(packet, isolation_provider)
+        except WriteIsolationError as exc:
+            return blocked_result(packet, str(exc)), attempts - 1
         try:
             raw_result = runner(prepared)
             result = raw_result if isinstance(raw_result, ShardResult) else ShardResult.from_mapping(raw_result)
@@ -122,4 +121,3 @@ def fan_out(
         concurrency=concurrency,
         attempts_by_shard=attempts_by_shard,
     )
-

@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from code_hygiene.skill.correlate import correlate_observations, span_hash
+from code_hygiene.scanner import scan_source
 
 
 def test_correlates_matching_span_hash(tmp_path):
@@ -40,3 +41,13 @@ def test_flags_moved_or_mismatched_spans_as_stale(tmp_path):
     assert findings[0].metadata["stale_reason"] == "moved-span"
     assert correlate_observations([findings[0].to_dict()], repo_root=tmp_path) == []
 
+
+def test_correlates_real_scanner_span_hash(tmp_path):
+    path = tmp_path / "demo.py"
+    path.write_text("try:\n    pass\nexcept Exception:\n    pass\n", encoding="utf-8")
+    observation = next(item for item in scan_source(path.read_text(encoding="utf-8"), file="demo.py") if item.rule_id == "python.broad-except")
+
+    findings = correlate_observations([observation.to_mapping()], repo_root=tmp_path)
+
+    assert len(findings) == 1
+    assert findings[0].stale is False

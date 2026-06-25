@@ -105,6 +105,45 @@ def test_retention_prunes_to_size_limit_and_removes_snippets(tmp_path: Path) -> 
     assert all("sourceSnippet" not in record.get("metadata", {}) for record in records)
 
 
+def test_retention_does_not_rewrite_when_limits_are_not_exceeded(tmp_path: Path) -> None:
+    path = tmp_path / "events.jsonl"
+    writer = JsonlStateWriter(
+        tmp_path,
+        limits=StateLimits(max_file_bytes=100_000, max_records=100, max_record_bytes=10_000),
+    )
+    writer.write_observation(
+        {
+            "host": "codex",
+            "event": "PostToolUse",
+            "tool": "apply_patch",
+            "repo": "example",
+            "file": "src/example.py",
+            "line": 1,
+            "rule_id": "python.example",
+            "severity": "low",
+            "confidence": 0.8,
+            "message": "record",
+        }
+    )
+    first = path.read_text(encoding="utf-8")
+    writer.write_observation(
+        {
+            "host": "codex",
+            "event": "PostToolUse",
+            "tool": "apply_patch",
+            "repo": "example",
+            "file": "src/example.py",
+            "line": 2,
+            "rule_id": "python.example",
+            "severity": "low",
+            "confidence": 0.8,
+            "message": "record",
+        }
+    )
+
+    assert path.read_text(encoding="utf-8").startswith(first)
+
+
 def test_retention_allows_zero_records_limit(tmp_path: Path) -> None:
     writer = JsonlStateWriter(tmp_path, limits=StateLimits(max_records=0))
 

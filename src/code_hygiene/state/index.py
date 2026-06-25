@@ -13,10 +13,15 @@ from code_hygiene.state.writer import OBSERVATIONS_FILE
 INDEX_FILE = "index.json"
 
 
-def index_key(repo: str | None, file: str | None, span_hash: str | None) -> str | None:
-    if not repo or not file or not span_hash:
+def index_key(
+    repo: str | None,
+    file: str | None,
+    rule_id: str | None,
+    span_hash: str | None,
+) -> str | None:
+    if not repo or not file or not rule_id or not span_hash:
         return None
-    return f"{repo}\0{file}\0{span_hash}"
+    return f"{repo}\0{file}\0{rule_id}\0{span_hash}"
 
 
 def build_index(state_dir: str | Path) -> dict[str, Any]:
@@ -35,7 +40,12 @@ def build_index(state_dir: str | Path) -> dict[str, Any]:
             continue
         record = json.loads(line)
         records += 1
-        key = index_key(_str(record.get("repo")), _str(record.get("file")), _str(record.get("span_hash")))
+        key = index_key(
+            _str(record.get("repo")),
+            _str(record.get("file")),
+            _str(record.get("rule_id")),
+            _str(record.get("span_hash")),
+        )
         if key is None:
             continue
         by_key.setdefault(key, []).append(record)
@@ -58,13 +68,14 @@ def resolve_observations(
     *,
     repo: str,
     file: str,
+    rule_id: str,
     span_hash: str,
 ) -> list[Mapping[str, Any]]:
     index_path = Path(state_dir) / INDEX_FILE
     if not index_path.exists():
         return []
     index = json.loads(index_path.read_text(encoding="utf-8"))
-    return list(index.get("by_key", {}).get(index_key(repo, file, span_hash), []))
+    return list(index.get("by_key", {}).get(index_key(repo, file, rule_id, span_hash), []))
 
 
 def _str(value: object) -> str | None:
@@ -85,4 +96,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

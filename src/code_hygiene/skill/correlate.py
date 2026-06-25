@@ -15,11 +15,13 @@ from code_hygiene.models import Finding, normalize_finding
 def span_hash(text: str) -> str:
     """Stable hash for a source span without storing the span itself."""
 
-    normalized = " ".join(text.strip().split())
-    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
+    normalized = "\n".join(line.strip() for line in text.splitlines() if line.strip())
+    if not normalized:
+        normalized = text.strip()
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
 
 
-def line_span_hash(path: Path, line: int) -> str | None:
+def line_span_hash(path: Path, line: int, end_line: int | None = None) -> str | None:
     if line < 1 or not path.exists():
         return None
     try:
@@ -28,7 +30,8 @@ def line_span_hash(path: Path, line: int) -> str | None:
         return None
     if line > len(lines):
         return None
-    return span_hash(lines[line - 1])
+    end = end_line or line
+    return span_hash("\n".join(lines[line - 1 : end]))
 
 
 def _parse_timestamp(value: object) -> datetime | None:
@@ -76,7 +79,7 @@ def correlate_observations(
         if not path.exists():
             stale_reason = "missing-file"
         elif finding.span_hash:
-            current_hash = line_span_hash(path, finding.line)
+            current_hash = line_span_hash(path, finding.line, finding.end_line)
             if current_hash != finding.span_hash:
                 try:
                     hashes = [span_hash(line) for line in path.read_text(encoding="utf-8").splitlines()]
@@ -100,4 +103,3 @@ def correlate_observations(
 
 def relevant_rule_ids(findings: Iterable[Finding | Mapping[str, object]]) -> set[str]:
     return {normalize_finding(item).rule_id for item in findings}
-

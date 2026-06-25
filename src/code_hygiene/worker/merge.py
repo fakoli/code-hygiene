@@ -29,6 +29,13 @@ def merge_results(
     normalized = [_normalize_result(result) for result in results]
     if not normalized:
         raise ValueError("at least one result is required")
+    expected_run_id = normalized[0].run_id
+    expected_repo_root = normalized[0].repo_root
+    for result in normalized:
+        if result.run_id != expected_run_id:
+            raise ValueError("cannot merge shard results from different runs")
+        if result.repo_root != expected_repo_root:
+            raise ValueError("cannot merge shard results from different repositories")
 
     target_paths: list[str] = []
     findings = []
@@ -60,7 +67,7 @@ def merge_results(
 
     return ShardResult(
         schema=RESULT_SCHEMA_VERSION,
-        run_id=run_id or normalized[0].run_id,
+        run_id=run_id or expected_run_id,
         shard_id=shard_id,
         status=status,
         target_paths=tuple(target_paths),
@@ -69,7 +76,7 @@ def merge_results(
         verification=tuple(verification),
         metrics=Metrics.aggregate([result.metrics for result in normalized]),
         output_schema=MERGED_OUTPUT_SCHEMA,
-        repo_root=normalized[0].repo_root,
+        repo_root=expected_repo_root,
         errors=tuple(errors),
     )
 
@@ -87,4 +94,3 @@ def merge_result_files(paths: Iterable[str | Path], *, output: str | Path | None
             encoding="utf-8",
         )
     return merged
-

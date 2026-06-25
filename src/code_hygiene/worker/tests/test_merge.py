@@ -58,3 +58,30 @@ def test_merge_deduplicates_by_repo_file_span_hash_and_rule_id():
     assert merged.metrics.elapsed_ms == 20
     assert merged.metrics.token_estimate == 4
 
+
+def test_merge_rejects_mixed_runs_and_repositories():
+    first = result("a", [], files_scanned=1)
+    other_run = ShardResult(
+        schema=1,
+        run_id="run-2",
+        shard_id="b",
+        repo_root="/repo",
+        status="completed",
+        target_paths=("packages/b",),
+    )
+    other_repo = ShardResult(
+        schema=1,
+        run_id="run-1",
+        shard_id="c",
+        repo_root="/other",
+        status="completed",
+        target_paths=("packages/c",),
+    )
+
+    for incompatible in (other_run, other_repo):
+        try:
+            merge_results([first, incompatible])
+        except ValueError:
+            pass
+        else:  # pragma: no cover
+            raise AssertionError("expected incompatible shard results to be rejected")

@@ -17,7 +17,7 @@ def attach_host_isolation(
 
     if not packet.write_capable:
         return packet
-    if packet.isolation.available or packet.write.approved_without_isolation:
+    if packet.write.approved_without_isolation:
         packet.ensure_write_safety()
         return packet
     if provider is None:
@@ -43,4 +43,3 @@ def write_retry_allowed(packet: HygienePacket) -> bool:
     except WriteIsolationError:
         return False
     return True
-

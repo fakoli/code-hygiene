@@ -32,7 +32,8 @@ def prune_jsonl(
         return
 
     cutoff_now = now or datetime.now(timezone.utc)
-    records = list(_read_jsonl(path))
+    original_lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    records = list(_records_from_lines(original_lines))
     records = _drop_expired(records, limits, cutoff_now)
     if limits.max_records == 0:
         records = []
@@ -43,7 +44,8 @@ def prune_jsonl(
     while lines and _total_bytes(lines) > limits.max_file_bytes:
         lines.pop(0)
 
-    _rewrite_lines(path, lines)
+    if lines != original_lines:
+        _rewrite_lines(path, lines)
 
 
 def compact_json_line(record: dict[str, object], limits: StateLimits) -> str:
@@ -94,17 +96,20 @@ def compact_json_line(record: dict[str, object], limits: StateLimits) -> str:
 
 
 def _read_jsonl(path: Path) -> Iterable[dict[str, object]]:
-    with path.open("r", encoding="utf-8") as handle:
-        for line in handle:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                value = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(value, dict):
-                yield value
+    return _records_from_lines(path.read_text(encoding="utf-8").splitlines(keepends=True))
+
+
+def _records_from_lines(lines: Iterable[str]) -> Iterable[dict[str, object]]:
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            value = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict):
+            yield value
 
 
 def _drop_expired(

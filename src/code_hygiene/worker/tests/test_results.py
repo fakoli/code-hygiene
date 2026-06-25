@@ -48,6 +48,31 @@ def test_finding_ids_are_stable_from_repo_file_span_and_rule():
     )
 
 
+def test_worker_supplied_finding_ids_and_span_hashes_are_canonicalized():
+    finding = Finding.from_mapping(
+        {
+            "repo": "/repo",
+            "file": "packages/a/service.py",
+            "line": 7,
+            "span_hash": "hostile-span",
+            "finding_id": "hostile-id",
+            "rule_id": "python.repeated-guard",
+            "severity": "medium",
+            "confidence": 0.8,
+            "summary": "Repeated guard can be collapsed.",
+            "suggested_action": "Use a single guard.",
+        }
+    )
+
+    assert finding.span_hash == stable_span_hash("packages/a/service.py", 7)
+    assert finding.finding_id == stable_finding_id(
+        "/repo",
+        "packages/a/service.py",
+        stable_span_hash("packages/a/service.py", 7),
+        "python.repeated-guard",
+    )
+
+
 def test_shard_result_round_trips_machine_readable_schema():
     result = ShardResult.from_packet(
         packet(),
@@ -81,4 +106,3 @@ def test_shard_result_round_trips_machine_readable_schema():
     assert payload["verification"][0]["status"] == "skipped"
     assert payload["metrics"]["files_scanned"] == 3
     assert parsed.to_mapping() == payload
-

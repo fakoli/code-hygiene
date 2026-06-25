@@ -19,4 +19,6 @@ def test_line_count_only_regression_is_failure():
 
     assert regression["diff_size"]["delta"] < 0
     assert regression["passed"] is False
-
+    assert regression["expected_pass"] is False
+    assert regression["expectation_met"] is True
+    assert report["passed"] is True

@@ -52,8 +52,26 @@ def test_write_packet_with_no_provider_raises_in_isolation_helper():
         raise AssertionError("expected write isolation error")
 
 
-def test_write_retry_requires_isolation_or_explicit_approval():
+def test_write_packet_self_declared_isolation_is_not_trusted():
+    packet = write_packet(
+        isolation={
+            "kind": "worktree",
+            "root": "/tmp/user-claimed",
+            "provided_by": "packet",
+        }
+    )
+
+    try:
+        attach_host_isolation(packet)
+    except WriteIsolationError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("expected host provider to be required")
+
+
+def test_write_retry_gets_fresh_isolation_each_attempt():
     attempts = {"count": 0}
+    provided = []
 
     def runner(shard):
         attempts["count"] += 1
@@ -64,13 +82,13 @@ def test_write_retry_requires_isolation_or_explicit_approval():
     summary = fan_out(
         write_packet(),
         runner,
-        isolation_provider=lambda shard: {
+        isolation_provider=lambda shard: provided.append(f"/tmp/{shard.shard_id}-{len(provided)}") or {
             "kind": "worktree",
-            "root": f"/tmp/{shard.shard_id}",
+            "root": provided[-1],
             "provided_by": "codex",
         },
     )
 
     assert attempts["count"] == 2
+    assert provided == ["/tmp/base-0", "/tmp/base-1"]
     assert summary.results[0].status == "completed"
-

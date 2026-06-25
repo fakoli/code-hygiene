@@ -12,3 +12,13 @@ def test_shrink_requires_behavior_check_to_pass():
     assert passed.success is True
     assert passed.changed is True
     assert "return 1" in passed.source
+
+
+def test_shrink_refuses_change_without_behavior_check():
+    source = "def value():\n\n\n\n    return 1\n"
+
+    result = shrink_source(source)
+
+    assert result.success is False
+    assert result.changed is False
+    assert result.reason == "behavior-check-required"

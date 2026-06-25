@@ -27,6 +27,7 @@ BASE_FIELDS = (
     "git_root",
     "commit",
     "session_id",
+    "span",
     "file",
     "line",
     "col",
@@ -59,6 +60,7 @@ SNIPPET_FIELD_NAMES = {
     "source_code",
     "source_snippet",
     "source_text",
+    "span",
     "text",
 }
 

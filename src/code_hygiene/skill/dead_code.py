@@ -39,6 +39,12 @@ class _UsageVisitor(ast.NodeVisitor):
         if isinstance(node.ctx, ast.Load):
             self.used.add(node.id)
 
+    def visit_Assign(self, node: ast.Assign) -> None:
+        for target in node.targets:
+            if isinstance(target, ast.Name) and target.id == "__all__":
+                self.used.update(_string_values(node.value))
+        self.generic_visit(node)
+
 
 def find_removable_private_defs(source: str) -> list[DeadSymbol]:
     """Return unused private top-level defs only; public APIs are preserved."""
@@ -68,3 +74,8 @@ def remove_dead_private_defs(source: str) -> str:
     kept = [line for index, line in enumerate(lines, start=1) if index not in remove_lines]
     return "\n".join(kept).rstrip() + ("\n" if source.endswith("\n") else "")
 
+
+def _string_values(node: ast.AST) -> set[str]:
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        return {item.value for item in node.elts if isinstance(item, ast.Constant) and isinstance(item.value, str)}
+    return set()

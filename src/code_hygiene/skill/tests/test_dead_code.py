@@ -17,3 +17,9 @@ def test_dead_code_sweep_removes_only_demonstrably_unused_private_defs():
     assert "def public" in swept
     assert "def _used" in swept
 
+
+def test_dead_code_sweep_preserves_private_names_exported_in_dunder_all():
+    source = '__all__ = ["_exported"]\n\n\ndef _exported():\n    return 1\n'
+
+    assert find_removable_private_defs(source) == []
+    assert remove_dead_private_defs(source) == source

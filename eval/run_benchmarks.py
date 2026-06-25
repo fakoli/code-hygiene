@@ -25,6 +25,7 @@ def score_scenario(scenario: dict[str, object]) -> dict[str, object]:
     complete = bool(scenario["complete"])
     verification = bool(scenario["verification_passed"])
     passed = behavior and safety and complete and verification
+    expected_pass = bool(scenario.get("expected_pass", True))
     return {
         "id": scenario["id"],
         "behavior_preservation": behavior,
@@ -33,6 +34,8 @@ def score_scenario(scenario: dict[str, object]) -> dict[str, object]:
         "diff_size": {"before_lines": before, "after_lines": after, "delta": after - before},
         "verification": verification,
         "passed": passed,
+        "expected_pass": expected_pass,
+        "expectation_met": passed is expected_pass,
     }
 
 
@@ -45,7 +48,7 @@ def build_report(path: Path) -> dict[str, object]:
     return {
         "metrics": list(METRICS),
         "results": results,
-        "passed": all(bool(item["passed"]) for item in results),
+        "passed": all(bool(item["expectation_met"]) for item in results),
     }
 
 
@@ -62,4 +65,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

@@ -133,10 +133,14 @@ class Isolation:
             if self.root or self.id or self.provided_by:
                 raise PacketValidationError("isolation.kind 'none' cannot include root, id, or provider")
             return
+        if not self.provided_by:
+            raise PacketValidationError("host-provided isolation must include isolation.provided_by")
         if self.kind in {"worktree", "temp_checkout"} and not self.root:
             raise PacketValidationError(f"isolation.kind {self.kind!r} requires isolation.root")
         if self.kind == "cloud_task" and not (self.id or self.root):
             raise PacketValidationError("isolation.kind 'cloud_task' requires isolation.id or root")
+        if self.kind == "host" and not (self.root or self.id):
+            raise PacketValidationError("isolation.kind 'host' requires isolation.root or isolation.id")
 
     def validate_for_write(self) -> None:
         self.validate_shape()
@@ -303,4 +307,3 @@ class HygienePacket:
 def load_packet(path: str | Path) -> HygienePacket:
     with Path(path).open("r", encoding="utf-8") as handle:
         return HygienePacket.from_mapping(json.load(handle))
-

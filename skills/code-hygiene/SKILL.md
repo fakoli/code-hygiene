@@ -11,7 +11,8 @@ Inspect and refine scoped code for clarity, consistency, idiomatic structure, an
 
 This skill is the orchestrator. It determines scope, gathers just enough context, builds a compact packet, and either delegates to `hygiene-worker` or executes that worker contract inline when delegation is unavailable.
 
-Use the bundled references before making non-trivial edits:
+Use the runtime rule-card index first, then load only the bundled references
+needed for the matched rule ids, requested language, or selected mode:
 
 - `references/code-smells.md`: smell catalog, safe moves, and overreach warnings.
 - `references/minimality-ladder.md`: deletion, reuse, stdlib, native, dependency, and minimum-code checks.
@@ -34,10 +35,11 @@ Use the bundled references before making non-trivial edits:
    - Identify nearby tests and likely verification commands.
    - Do not load the whole repo when a local pattern is enough.
 
-3. Load hygiene references.
-   - Always read `minimality-ladder.md`, `code-smells.md`, and `review-checklist.md`.
-   - Read `simplification-examples.md` when changing structure, naming, branching, or abstraction boundaries.
-   - Read `language-patterns.md` for language/framework-specific edits.
+3. Load hygiene references on demand.
+   - Correlate cached observations to current files before choosing references.
+   - Load only rule cards and Markdown references relevant to matched rules or the requested language.
+   - Read simplification, minimality, and review guidance only when the requested mode or matched rules require it.
+   - Do not preload the whole reference bundle when no current finding or language request needs it.
 
 4. Build a hygiene packet.
    - Keep it compact enough for a focused worker.

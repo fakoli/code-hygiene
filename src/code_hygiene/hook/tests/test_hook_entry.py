@@ -93,6 +93,26 @@ def test_hook_scans_changed_file_and_writes_observations(tmp_path: Path) -> None
     assert {event["file"] for event in events} == {"src/example.py"}
 
 
+def test_hook_ignores_relative_paths_outside_repo(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / ".git").mkdir()
+    outside = tmp_path / "outside.py"
+    outside.write_text("print('outside')\n", encoding="utf-8")
+    state = tmp_path / "state"
+    payload = {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "apply_patch",
+        "cwd": str(repo),
+        "tool_input": {"file_path": "../outside.py"},
+    }
+
+    result = run_hook(payload, env={"PLUGIN_DATA": str(state), "PWD": str(repo)})
+
+    assert result.files_considered == 0
+    assert _read_jsonl(state / "metrics.jsonl")[0]["status"] == "no_files"
+
+
 def test_hooks_manifest_has_strict_root_object() -> None:
     manifest = json.loads((Path(__file__).resolve().parents[4] / "hooks" / "hooks.json").read_text())
     assert set(manifest) == {"hooks"}

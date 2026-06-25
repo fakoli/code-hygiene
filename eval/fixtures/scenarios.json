@@ -6,7 +6,8 @@
     "complete": true,
     "before_lines": 12,
     "after_lines": 9,
-    "verification_passed": true
+    "verification_passed": true,
+    "expected_pass": true
   },
   {
     "id": "line-count-only-regression",
@@ -15,7 +16,7 @@
     "complete": true,
     "before_lines": 12,
     "after_lines": 6,
-    "verification_passed": false
+    "verification_passed": false,
+    "expected_pass": false
   }
 ]
-

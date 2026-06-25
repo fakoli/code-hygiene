@@ -108,14 +108,14 @@ class Finding:
             raise PacketValidationError("confidence must be a number from 0 through 1")
         if self.end_line is not None and self.end_line < self.line:
             raise PacketValidationError("end_line cannot be before line")
-        span = self.span_hash or stable_span_hash(
+        span = stable_span_hash(
             self.file,
             self.line,
             self.end_line,
             self.column,
             self.end_column,
         )
-        finding_id = self.finding_id or stable_finding_id(
+        finding_id = stable_finding_id(
             self.repo,
             self.file,
             span,
@@ -385,4 +385,3 @@ def blocked_result(packet: HygienePacket, message: str, *, kind: str = "write_is
         status="blocked",
         errors=(ResultError(kind=kind, message=message, transient=False),),
     )
-

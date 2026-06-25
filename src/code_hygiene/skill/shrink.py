@@ -30,7 +30,8 @@ def shrink_source(
     after_lines = len(candidate.splitlines())
     if candidate == source:
         return ShrinkResult(source, False, True, "already-minimal-readable", before_lines, after_lines)
-    if behavior_check and not behavior_check(source, candidate):
+    if behavior_check is None:
+        return ShrinkResult(source, False, False, "behavior-check-required", before_lines, before_lines)
+    if not behavior_check(source, candidate):
         return ShrinkResult(source, False, False, "behavior-check-failed", before_lines, before_lines)
     return ShrinkResult(candidate, True, True, "readable-whitespace-reduction", before_lines, after_lines)
-
