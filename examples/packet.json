@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "run_id": "hygiene-run-2026-06-25",
+  "shard_id": "worker-example",
+  "repo_root": ".",
+  "target_paths": [
+    "src/code_hygiene/worker"
+  ],
+  "mode": "report",
+  "rule_pack": [
+    "python",
+    "minimality"
+  ],
+  "changed_only": false,
+  "max_findings": 25,
+  "output_schema": "hygiene-shard-result-v1"
+}
+

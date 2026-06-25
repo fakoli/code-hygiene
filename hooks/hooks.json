@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^apply_patch$|^Edit$|^Write$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT:-${PLUGIN_ROOT:-.}}/src${PYTHONPATH:+:$PYTHONPATH}\" python3 -m code_hygiene.hook.entry",
+            "timeout": 1
+          }
+        ]
+      }
+    ]
+  }
+}

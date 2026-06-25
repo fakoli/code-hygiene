@@ -1,0 +1,123 @@
+{
+  "by_detector": {
+    "neutral.lexical.todo_comment": [
+      "neutral.todo-comment"
+    ],
+    "python.ast.broad_except": [
+      "python.broad-except"
+    ],
+    "python.ast.mutable_default": [
+      "python.mutable-default"
+    ],
+    "python.lexical.debug_print": [
+      "python.debug-print"
+    ]
+  },
+  "by_extension": {
+    "*": [
+      "neutral.todo-comment"
+    ],
+    ".py": [
+      "python.broad-except",
+      "python.debug-print",
+      "python.mutable-default"
+    ]
+  },
+  "by_language": {
+    "neutral": [
+      "neutral.todo-comment"
+    ],
+    "python": [
+      "python.broad-except",
+      "python.debug-print",
+      "python.mutable-default"
+    ]
+  },
+  "cards_hash": "c3d85639c9d12a27d49b354e89ffc3db43be9d867dc89b3a206930a84a97280d",
+  "generated_from": "src/code_hygiene/rules/cards.jsonl",
+  "rules": {
+    "neutral.todo-comment": {
+      "confidence": 0.5,
+      "detector": "neutral.lexical.todo_comment",
+      "extensions": [
+        "*"
+      ],
+      "language": "neutral",
+      "message": "TODO-style comments can hide unfinished cleanup or stale intent.",
+      "reference_files": [
+        "rules/neutral-todo-comment.md"
+      ],
+      "reference_keys": [
+        "neutral.todo-comment"
+      ],
+      "rule_family": "maintenance",
+      "rule_id": "neutral.todo-comment",
+      "schema": 1,
+      "severity": "low"
+    },
+    "python.broad-except": {
+      "confidence": 0.78,
+      "detector": "python.ast.broad_except",
+      "example_files": [
+        "examples/python-broad-except.md"
+      ],
+      "extensions": [
+        ".py"
+      ],
+      "language": "python",
+      "message": "Broad exception handling hides unrelated failures.",
+      "reference_files": [
+        "rules/python-broad-except.md"
+      ],
+      "reference_keys": [
+        "python.broad-except"
+      ],
+      "rule_family": "error-handling",
+      "rule_id": "python.broad-except",
+      "schema": 1,
+      "severity": "medium"
+    },
+    "python.debug-print": {
+      "confidence": 0.56,
+      "detector": "python.lexical.debug_print",
+      "extensions": [
+        ".py"
+      ],
+      "language": "python",
+      "message": "Debug print calls often belong behind logging or should be removed before shipping.",
+      "reference_files": [
+        "rules/python-debug-print.md"
+      ],
+      "reference_keys": [
+        "python.debug-print"
+      ],
+      "rule_family": "debugging",
+      "rule_id": "python.debug-print",
+      "schema": 1,
+      "severity": "low"
+    },
+    "python.mutable-default": {
+      "confidence": 0.86,
+      "detector": "python.ast.mutable_default",
+      "example_files": [
+        "examples/python-mutable-default.md"
+      ],
+      "extensions": [
+        ".py"
+      ],
+      "language": "python",
+      "message": "Mutable default arguments retain state across calls.",
+      "reference_files": [
+        "rules/python-mutable-default.md"
+      ],
+      "reference_keys": [
+        "python.mutable-default"
+      ],
+      "rule_family": "state",
+      "rule_id": "python.mutable-default",
+      "schema": 1,
+      "severity": "high"
+    }
+  },
+  "schema": 1
+}
