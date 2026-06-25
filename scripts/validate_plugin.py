@@ -37,8 +37,10 @@ def validate_hooks() -> None:
     hooks = json.loads(hooks_path.read_text(encoding="utf-8"))
     if set(hooks) != {"hooks"}:
         fail("hooks/hooks.json root object must contain only 'hooks'")
-    if not isinstance(hooks["hooks"], list):
-        fail("hooks/hooks.json hooks must be a list")
+    if not isinstance(hooks["hooks"], dict):
+        fail("hooks/hooks.json hooks must be an event map")
+    if not hooks["hooks"]:
+        fail("hooks/hooks.json hooks must not be empty")
 
 
 def main() -> int:
@@ -54,4 +56,3 @@ if __name__ == "__main__":
     except json.JSONDecodeError as exc:
         print(f"validate_plugin.py: invalid JSON: {exc}", file=sys.stderr)
         raise SystemExit(1)
-

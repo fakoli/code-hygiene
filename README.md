@@ -38,6 +38,10 @@ code-hygiene/
 |   +-- candidate-smells.sh
 |   +-- changed-files.sh
 |   +-- collect-context.sh
++-- src/
+|   +-- code_hygiene/
+|       +-- adapters/
+|       +-- skill/
 +-- skills/
     +-- code-hygiene/
     |   +-- SKILL.md
@@ -49,9 +53,14 @@ code-hygiene/
     |       +-- minimality-ladder.md
     |       +-- review-checklist.md
     |       +-- simplification-examples.md
-    +-- hygiene-worker/
-        +-- SKILL.md
-        +-- agents/openai.yaml
+|   +-- hygiene-worker/
+|       +-- SKILL.md
+|       +-- agents/openai.yaml
+|   +-- smell-report/
+|       +-- SKILL.md
++-- eval/
+    +-- run_benchmarks.py
+    +-- fixtures/
 ```
 
 ## Skill Map
@@ -60,13 +69,13 @@ Current skills:
 
 - `code-hygiene`: visible orchestration skill for smell review, cleanup, simplification, safe shrink passes, and bounded verification.
 - `hygiene-worker`: internal focused worker for prepared packets.
+- `smell-report`: read-only report skill for cached findings.
 
 Likely future user-facing skills:
 
 - `shrink-code`: reduce source surface area while preserving readability and behavior.
 - `idiom-check`: compare changed code against language-specific idiom references.
 - `dead-code-sweep`: remove provably unused local code when tests or static analysis can verify it.
-- `smell-report`: produce a report from cached hook observations without editing.
 
 ## Example Packet
 

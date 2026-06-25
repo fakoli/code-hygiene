@@ -14,6 +14,10 @@ authors = [{ name = "fakoli" }]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"code_hygiene.rules" = ["*.jsonl", "*.json"]
+"code_hygiene.references" = ["markdown/**/*.md"]
+
 [tool.pytest.ini_options]
 pythonpath = [".", "src"]
 testpaths = ["src", "eval", "scripts/tests"]

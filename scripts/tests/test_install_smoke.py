@@ -9,9 +9,9 @@ def test_hook_discovery_file_has_strict_codex_shape():
     hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))
 
     assert set(hooks) == {"hooks"}
-    assert isinstance(hooks["hooks"], list)
+    assert isinstance(hooks["hooks"], dict)
     assert hooks["hooks"]
-    assert hooks["hooks"][0]["event"] == "PostToolUse"
+    assert "PostToolUse" in hooks["hooks"]
 
 
 def test_plugin_manifest_discovers_all_visible_skills():
@@ -21,4 +21,3 @@ def test_plugin_manifest_discovers_all_visible_skills():
     assert (skills_root / "code-hygiene" / "SKILL.md").exists()
     assert (skills_root / "hygiene-worker" / "SKILL.md").exists()
     assert (skills_root / "smell-report" / "SKILL.md").exists()
-
