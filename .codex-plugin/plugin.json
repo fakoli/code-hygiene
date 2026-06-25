@@ -1,0 +1,38 @@
+{
+  "name": "code-hygiene",
+  "version": "0.1.0",
+  "description": "Codex-native code hygiene workflow with scoped smell detection, cleanup, simplification, shrink passes, examples, and a focused worker agent.",
+  "author": {
+    "name": "fakoli"
+  },
+  "homepage": "https://github.com/fakoli/code-hygiene",
+  "license": "Apache-2.0",
+  "keywords": [
+    "codex",
+    "code-quality",
+    "code-smells",
+    "cleanup",
+    "refactoring",
+    "simplification",
+    "review"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Code Hygiene",
+    "shortDescription": "Detect and clean up code smells with bounded context",
+    "longDescription": "Code Hygiene helps Codex inspect recently changed or explicitly targeted code for maintainability issues, language idioms, simplification opportunities, and safe shrink opportunities. It scopes work from git diffs or file paths, loads project guidance and matching smell references, builds a compact worker packet, and verifies behavior with focused checks.",
+    "developerName": "fakoli",
+    "category": "Engineering",
+    "capabilities": [
+      "Read",
+      "Write",
+      "Interactive"
+    ],
+    "defaultPrompt": [
+      "Check my recent changes for code smells",
+      "Clean up this diff without changing behavior",
+      "Shrink this implementation safely",
+      "Make this implementation clearer"
+    ]
+  }
+}

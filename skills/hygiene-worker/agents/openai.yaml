@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hygiene Worker"
+  short_description: "Focused packet-driven cleanup worker"
+  default_prompt: "Use this only with a prepared Code Hygiene packet."

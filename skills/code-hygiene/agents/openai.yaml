@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Hygiene"
+  short_description: "Detect and clean up scoped code smells without changing behavior"
+  default_prompt: "Check my recent changes for code smells and safe cleanup opportunities."
