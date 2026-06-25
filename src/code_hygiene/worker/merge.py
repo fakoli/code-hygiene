@@ -36,6 +36,9 @@ def merge_results(
             raise ValueError("cannot merge shard results from different runs")
         if result.repo_root != expected_repo_root:
             raise ValueError("cannot merge shard results from different repositories")
+        for finding in result.findings:
+            if finding.repo != result.repo_root:
+                raise ValueError("cannot merge finding from different repository")
 
     target_paths: list[str] = []
     findings = []

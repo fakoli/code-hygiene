@@ -88,6 +88,7 @@ class Isolation:
     provided_by: str | None = None
     writable: bool = True
     metadata: Mapping[str, Any] = field(default_factory=dict)
+    trusted: bool = field(default=False, repr=False, compare=False)
 
     @property
     def available(self) -> bool:
@@ -282,8 +283,14 @@ class HygienePacket:
         target = _validate_target_path(target_path)
         return replace(self, shard_id=shard_id or target, target_paths=(target,))
 
-    def with_isolation(self, isolation: Isolation | Mapping[str, Any]) -> "HygienePacket":
+    def with_isolation(
+        self,
+        isolation: Isolation | Mapping[str, Any],
+        *,
+        trusted: bool = False,
+    ) -> "HygienePacket":
         parsed = isolation if isinstance(isolation, Isolation) else Isolation.from_mapping(isolation)
+        parsed = replace(parsed, trusted=trusted)
         repo_root = parsed.root if self.write_capable and parsed.root else self.repo_root
         return replace(self, repo_root=repo_root, isolation=parsed)
 

@@ -15,6 +15,17 @@ from .results import Metrics, ShardResult, VerificationRecord, blocked_result
 def run_worker(packet: HygienePacket, *, dry_run: bool = False) -> ShardResult:
     started = time.monotonic()
 
+    if (
+        packet.write_capable
+        and packet.isolation.available
+        and not packet.isolation.trusted
+        and not packet.write.approved_without_isolation
+    ):
+        return blocked_result(
+            packet,
+            "direct worker execution requires host-provided isolation or explicit approval",
+        )
+
     try:
         packet.ensure_write_safety()
     except WriteIsolationError as exc:
@@ -44,4 +55,3 @@ def run_worker(packet: HygienePacket, *, dry_run: bool = False) -> ShardResult:
         verification=verification,
         metrics=Metrics(files_scanned=0, elapsed_ms=elapsed_ms, token_estimate=0),
     )
-

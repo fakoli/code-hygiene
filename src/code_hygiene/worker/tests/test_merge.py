@@ -85,3 +85,23 @@ def test_merge_rejects_mixed_runs_and_repositories():
             pass
         else:  # pragma: no cover
             raise AssertionError("expected incompatible shard results to be rejected")
+
+
+def test_merge_rejects_finding_from_different_repository():
+    bad_finding = Finding(
+        repo="/other",
+        file="packages/a/service.py",
+        line=1,
+        rule_id="python.guard",
+        severity="medium",
+        confidence=0.9,
+        summary="summary",
+        suggested_action="simplify",
+    )
+
+    try:
+        merge_results([result("a", [bad_finding])])
+    except ValueError as exc:
+        assert "different repository" in str(exc)
+    else:  # pragma: no cover
+        raise AssertionError("expected mixed-repository finding to be rejected")

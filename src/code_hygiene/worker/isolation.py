@@ -26,7 +26,7 @@ def attach_host_isolation(
     provided = provider(packet)
     if provided is None:
         raise WriteIsolationError("host isolation provider did not return isolation")
-    isolated = packet.with_isolation(provided)
+    isolated = packet.with_isolation(provided, trusted=True)
     isolated.ensure_write_safety()
     return isolated
 
