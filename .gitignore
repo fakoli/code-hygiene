@@ -1,5 +1,9 @@
 .DS_Store
 .cache/
 state/
+.code-hygiene/
+.pytest_cache/
+__pycache__/
+*.egg-info/
 *.log
 *.tmp

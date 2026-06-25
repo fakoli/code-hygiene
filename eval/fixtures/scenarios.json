@@ -1,0 +1,21 @@
+[
+  {
+    "id": "safe-cleanup",
+    "behavior_preserved": true,
+    "safety_preserved": true,
+    "complete": true,
+    "before_lines": 12,
+    "after_lines": 9,
+    "verification_passed": true
+  },
+  {
+    "id": "line-count-only-regression",
+    "behavior_preserved": false,
+    "safety_preserved": true,
+    "complete": true,
+    "before_lines": 12,
+    "after_lines": 6,
+    "verification_passed": false
+  }
+]
+
